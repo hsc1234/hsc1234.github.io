@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, postPath, sortPosts, uniqueSorted } from '../../utils';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts');
+  return uniqueSorted(posts.flatMap((post) => post.data.categories)).map((category) => ({
+    params: { category },
+    props: { posts: sortPosts(posts.filter((post) => post.data.categories.includes(category))) },
+  }));
+}
+
+const { category } = Astro.params;
+const { posts } = Astro.props;
+---
+
+<BaseLayout title={`分类：${category}`}>
+  <h1>{category}</h1>
+  <ul class="post-list">
+    {posts.map((post) => (
+      <li>
+        <a class="title" href={postPath(post)}>{post.data.title}</a>
+        <p class="meta">{formatDate(post.data.date)}</p>
+      </li>
+    ))}
+  </ul>
+</BaseLayout>

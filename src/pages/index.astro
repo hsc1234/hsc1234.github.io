@@ -1,0 +1,21 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatDate, postPath, sortPosts } from '../utils';
+
+const posts = sortPosts(await getCollection('posts'));
+---
+
+<BaseLayout>
+  <h1>何思聪</h1>
+  <p class="lede">自由是对必然的认识和对客观世界的改造。</p>
+  <ul class="post-list">
+    {posts.map((post) => (
+      <li>
+        <a class="title" href={postPath(post)}>{post.data.title}</a>
+        <p class="meta">{formatDate(post.data.date)} · {post.data.categories.join('、')}</p>
+        <p>{post.data.description}</p>
+      </li>
+    ))}
+  </ul>
+</BaseLayout>

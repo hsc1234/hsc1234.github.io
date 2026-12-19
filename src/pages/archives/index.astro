@@ -1,0 +1,19 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, postPath, sortPosts } from '../../utils';
+
+const posts = sortPosts(await getCollection('posts'));
+---
+
+<BaseLayout title="归档">
+  <h1>归档</h1>
+  <ul class="post-list">
+    {posts.map((post) => (
+      <li>
+        <a class="title" href={postPath(post)}>{post.data.title}</a>
+        <p class="meta">{formatDate(post.data.date)}</p>
+      </li>
+    ))}
+  </ul>
+</BaseLayout>
