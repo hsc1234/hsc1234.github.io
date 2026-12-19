@@ -1,0 +1,17 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { uniqueSorted } from '../../utils';
+
+const posts = await getCollection('posts');
+const tags = uniqueSorted(posts.flatMap((post) => post.data.tags));
+---
+
+<BaseLayout title="标签">
+  <h1>标签</h1>
+  <ul class="chip-list">
+    {tags.map((tag) => (
+      <li><a href={`/tags/${tag}/`}>{tag}</a></li>
+    ))}
+  </ul>
+</BaseLayout>

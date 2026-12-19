@@ -25,11 +25,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx hexo generate
+      - run: npm run build
       - if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
-          path: public
+          path: dist
 
   deploy:
     if: github.event_name != 'pull_request'

@@ -1,0 +1,67 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = '自由是对必然的认识和对客观世界的改造。' } = Astro.props;
+const pageTitle = title ? `${title} | 何思聪` : '何思聪';
+const path = Astro.url.pathname;
+
+const links = [
+  { href: '/', label: '文章' },
+  { href: '/archives/', label: '归档' },
+  { href: '/categories/', label: '分类' },
+  { href: '/tags/', label: '标签' },
+  { href: '/about/', label: '关于' },
+];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/img/favicon.png" />
+    <link rel="canonical" href={new URL(path, Astro.site)} />
+    <script is:inline>
+      const saved = localStorage.getItem('theme');
+      const theme = saved || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      document.documentElement.dataset.theme = theme;
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <a class="brand" href="/">何思聪</a>
+      <nav class="nav" aria-label="站点">
+        {links.map((link) => (
+          <a href={link.href} aria-current={path === link.href ? 'page' : undefined}>{link.label}</a>
+        ))}
+        <button class="theme-toggle" type="button" data-theme-toggle>深色</button>
+      </nav>
+    </header>
+    <main>
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <p>© 2023–2026 何思聪 · <a href="https://github.com/hsc1234">GitHub</a></p>
+    </footer>
+    <script>
+      const button = document.querySelector('[data-theme-toggle]');
+      const sync = () => {
+        if (button) button.textContent = document.documentElement.dataset.theme === 'dark' ? '浅色' : '深色';
+      };
+      sync();
+      button?.addEventListener('click', () => {
+        const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+        document.documentElement.dataset.theme = next;
+        localStorage.setItem('theme', next);
+        sync();
+      });
+    </script>
+  </body>
+</html>

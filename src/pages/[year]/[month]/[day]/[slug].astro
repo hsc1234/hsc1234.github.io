@@ -1,0 +1,49 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../../../layouts/BaseLayout.astro';
+import { formatDate, postPath, sortPosts } from '../../../../utils';
+
+export async function getStaticPaths() {
+  const posts = sortPosts(await getCollection('posts'));
+  return posts.map((post, index) => {
+    const [, year, month, day] = postPath(post).split('/');
+    return {
+      params: { year, month, day, slug: post.id },
+      props: {
+        post,
+        newer: posts[index - 1],
+        older: posts[index + 1],
+      },
+    };
+  });
+}
+
+const { post, newer, older } = Astro.props;
+const { Content } = await render(post);
+---
+
+<BaseLayout title={post.data.title} description={post.data.description}>
+  <article>
+    <h1>{post.data.title}</h1>
+    <p class="meta">
+      <time datetime={post.data.date.toISOString()}>{formatDate(post.data.date)}</time>
+      {post.data.categories.map((category) => (
+        <a href={`/categories/${category}/`}>{category}</a>
+      ))}
+    </p>
+    <div class="prose">
+      <Content />
+    </div>
+    {post.data.tags.length > 0 && (
+      <p class="tag-row">
+        {post.data.tags.map((tag) => (
+          <a href={`/tags/${tag}/`}>{tag}</a>
+        ))}
+      </p>
+    )}
+  </article>
+  <nav class="pager" aria-label="相邻文章">
+    {older ? <a href={postPath(older)}>上一篇：{older.data.title}</a> : <span></span>}
+    {newer ? <a href={postPath(newer)}>下一篇：{newer.data.title}</a> : <span></span>}
+  </nav>
+</BaseLayout>
